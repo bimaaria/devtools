@@ -23,7 +23,7 @@ A simple, fast, offline desktop developer toolkit running locally on your comput
 Download the `.deb` package from [GitHub Releases](https://github.com/bimaaria/devtools/releases) and install it:
 
 ```bash
-sudo apt install ./devtools_0.1.0-1_amd64.deb
+sudo apt install ./devtools_0.2.0-1_amd64.deb
 ```
 
 Launch **Devtools** from your application menu or run `devtools` in a terminal.
