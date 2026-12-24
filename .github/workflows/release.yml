@@ -1,0 +1,117 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Linux dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            pkg-config \
+            desktop-file-utils \
+            libxkbcommon-dev \
+            libgl1-mesa-dev \
+            libwayland-dev \
+            libxcb-render0-dev \
+            libxcb-shape0-dev \
+            libxcb-xfixes0-dev
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: taiki-e/install-action@cargo-deb
+
+      - name: Validate desktop entry
+        run: desktop-file-validate packaging/linux/devtools.desktop
+
+      - name: Run tests
+        run: cargo test
+
+      - name: Build release binary
+        run: cargo build --release
+
+      - name: Build Debian package
+        run: |
+          mkdir -p dist
+          cargo deb --no-build --output dist/
+
+      - name: Package universal Linux tarball
+        run: |
+          mkdir -p stage/devtools-linux-x86_64
+          cp target/release/devtools stage/devtools-linux-x86_64/devtools
+          cp packaging/linux/devtools.desktop stage/devtools-linux-x86_64/
+          cp packaging/linux/devtools.svg stage/devtools-linux-x86_64/
+          cp packaging/linux/install.sh stage/devtools-linux-x86_64/
+          cp packaging/linux/uninstall.sh stage/devtools-linux-x86_64/
+          chmod +x \
+            stage/devtools-linux-x86_64/devtools \
+            stage/devtools-linux-x86_64/install.sh \
+            stage/devtools-linux-x86_64/uninstall.sh
+          tar -C stage -czf dist/devtools-linux-x86_64.tar.gz devtools-linux-x86_64
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-release
+          path: dist/*
+
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Run tests
+        run: cargo test
+
+      - name: Build release executable
+        run: |
+          cargo build --release
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          Copy-Item target\release\devtools.exe dist\devtools-windows-x86_64.exe
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-release
+          path: dist/*
+
+  publish-release:
+    needs:
+      - build-linux
+      - build-windows
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: "*-release"
+          path: release-assets
+          merge-multiple: true
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [[ "${{ github.ref_type }}" == "tag" ]]; then
+            TAG="${{ github.ref_name }}"
+          else
+            VERSION="$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)"
+            TAG="v${VERSION}"
+          fi
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" release-assets/* --clobber
+          else
+            gh release create "$TAG" release-assets/* --title "Devtools ${TAG}" --generate-notes
+          fi
