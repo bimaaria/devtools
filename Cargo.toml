@@ -1,0 +1,14 @@
+[package]
+name = "base64-studio"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+eframe = "0.31"
+base64 = "0.22"
+png = "0.17"
+arboard = "3"
+rfd = "0.15"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+winit = "0.30"

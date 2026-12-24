@@ -1,0 +1,5 @@
+/target/
+/shots/
+.cargo/config.toml
+rust-toolchain.toml
+*.png
