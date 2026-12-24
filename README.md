@@ -1,15 +1,22 @@
 # Devtools
 
-A simple, fast, offline desktop app for encoding and decoding Base64 locally on your computer.
+A simple, fast, offline desktop developer toolkit running locally on your computer.
 
 ## Features
 
-- Instant Base64 encoding and decoding (100% offline)
-- Standard and URL-Safe Base64 variants with optional padding (`=`)
-- Ignore spaces and line breaks when decoding
+- Split sidebar and content workspace to switch cleanly between tools
+- **Base64 Encoder / Decoder**
+  - Standard and URL-Safe Base64 variants with optional padding (`=`)
+  - Ignore spaces and line breaks when decoding
+  - Open or drag-and-drop local files to encode, and save decoded text or binary files
+- **JSON Formatter**
+  - Pretty-print JSON (2 spaces, 4 spaces, or tab) or minify to a single line
+  - Optional recursive key sorting while preserving key order by default
+  - Instant validation with line, column, and snippet error reporting
+  - Open, drag-and-drop, and save `.json` files
 - One-click Paste, Copy, Swap, and Sample actions
-- Open or drag-and-drop local files to encode, and save decoded text or binary files
-- Light and Dark mode
+- Light and Dark mode switch with automatic preference persistence (`Ctrl+Shift+T`)
+- Keyboard shortcuts for tools (`Ctrl+1`, `Ctrl+2`) and collapsible sidebar rail (`Ctrl+B`)
 
 ## Install on Ubuntu / Debian
 
@@ -39,7 +46,7 @@ Use `sudo ./install.sh --system` to install for all users under `/usr/local`. To
 
 ## Install on Windows
 
-Download `devtools-windows-x86_64.exe` from [GitHub Releases](https://github.com/bimaaria/devtools/releases) and run it directly — no installer required.
+Download `devtools-windows-x86_64.exe` from [GitHub Releases](https://github.com/bimaaria/devtools/releases) and run it directly, with no installer required.
 
 ## Build from Source
 
