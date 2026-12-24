@@ -64,14 +64,10 @@ pub fn decode_to_bytes(input: &str, options: CodecOptions) -> Result<Vec<u8>, St
     }
 
     let decoded = match (options.variant, options.padding) {
-        (Variant::Standard, true) => STANDARD
-            .decode(&cleaned)
-            .or_else(|_| STANDARD_NO_PAD.decode(cleaned.trim_end_matches('='))),
-        (Variant::Standard, false) => STANDARD_NO_PAD.decode(cleaned.trim_end_matches('=')),
-        (Variant::UrlSafe, true) => URL_SAFE
-            .decode(&cleaned)
-            .or_else(|_| URL_SAFE_NO_PAD.decode(cleaned.trim_end_matches('='))),
-        (Variant::UrlSafe, false) => URL_SAFE_NO_PAD.decode(cleaned.trim_end_matches('=')),
+        (Variant::Standard, true) => STANDARD.decode(&cleaned),
+        (Variant::Standard, false) => STANDARD_NO_PAD.decode(&cleaned),
+        (Variant::UrlSafe, true) => URL_SAFE.decode(&cleaned),
+        (Variant::UrlSafe, false) => URL_SAFE_NO_PAD.decode(&cleaned),
     };
 
     decoded.map_err(|err| format_decode_error(&err, options.variant))
@@ -267,5 +263,18 @@ mod tests {
             }
             other => panic!("expected binary, got {:?}", other),
         }
+    }
+
+    #[test]
+    fn decode_rejects_invalid_trailing_padding() {
+        let opts = CodecOptions {
+            variant: Variant::Standard,
+            padding: true,
+            ignore_whitespace: true,
+        };
+        assert!(matches!(
+            convert_text("SGVsbG8====", Mode::Decode, opts),
+            ConversionResult::Error(_)
+        ));
     }
 }

@@ -2,21 +2,24 @@
 name = "devtools"
 version = "0.1.0"
 edition = "2021"
-description = "Simple offline Base64 encoder and decoder desktop app"
+description = "Offline desktop developer toolkit (Base64 encoder/decoder, JSON formatter, and more)"
 authors = ["bimaaria"]
 license = "MIT"
 repository = "https://github.com/bimaaria/devtools"
 readme = "README.md"
 
+[features]
+screenshot-cli = ["dep:png", "dep:winit"]
+
 [dependencies]
 eframe = "0.31"
 base64 = "0.22"
-png = "0.17"
+png = { version = "0.17", optional = true }
 arboard = "3"
 rfd = "0.15"
 
 [target.'cfg(target_os = "macos")'.dependencies]
-winit = "0.30"
+winit = { version = "0.30", optional = true }
 
 [package.metadata.deb]
 maintainer = "bimaaria"
@@ -25,8 +28,8 @@ priority = "optional"
 depends = "$auto, libgl1 | libegl1, libxkbcommon0"
 recommends = "xdg-desktop-portal"
 extended-description = """\
-Devtools is a lightweight, offline desktop application for encoding and \
-decoding Base64 text and files locally."""
+Devtools is a lightweight, offline desktop application with developer tools \
+including a Base64 encoder/decoder and JSON formatter."""
 assets = [
     ["target/release/devtools", "usr/bin/", "755"],
     ["packaging/linux/devtools.desktop", "usr/share/applications/", "644"],
