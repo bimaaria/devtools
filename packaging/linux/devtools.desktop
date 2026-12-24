@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Version=1.5
+Name=Devtools
+GenericName=Developer Utilities
+Comment=Simple offline Base64 encoder and decoder
+Exec=devtools
+Icon=devtools
+Terminal=false
+Categories=Development;Utility;
+Keywords=base64;encode;decode;devtools;developer;offline;
+StartupNotify=true
+StartupWMClass=devtools

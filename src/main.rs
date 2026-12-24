@@ -1,6 +1,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod codec;
+mod icon;
 mod screenshot;
 mod theme;
 
@@ -17,8 +18,8 @@ use std::fs;
 use std::time::{Duration, Instant};
 use theme::{apply_theme, Palette, ThemeMode};
 
-const SAMPLE_PLAIN_TEXT: &str = "Hello from Base64 Studio!\nOffline encoding keeps your data private on your own computer.";
-const SAMPLE_BASE64_TEXT: &str = "SGVsbG8gZnJvbSBCYXNlNjQgU3R1ZGlvIQpPZmZsaW5lIGVuY29kaW5nIGtlZXBzIHlvdXIgZGF0YSBwcml2YXRlIG9uIHlvdXIgb3duIGNvbXB1dGVyLg==";
+const SAMPLE_PLAIN_TEXT: &str = "Hello from Devtools!\nOffline encoding keeps your data private on your own computer.";
+const SAMPLE_BASE64_TEXT: &str = "SGVsbG8gZnJvbSBEZXZ0b29scyEKT2ZmbGluZSBlbmNvZGluZyBrZWVwcyB5b3VyIGRhdGEgcHJpdmF0ZSBvbiB5b3VyIG93biBjb21wdXRlci4=";
 const INLINE_TEXT_FILE_LIMIT: usize = 256 * 1024;
 
 struct AttachedFile {
@@ -36,6 +37,7 @@ struct Base64App {
     dirty: bool,
     status_message: String,
     copied_until: Option<Instant>,
+    clipboard: Option<arboard::Clipboard>,
     screenshot: ScreenshotController,
 }
 
@@ -51,8 +53,16 @@ impl Base64App {
             dirty: false,
             status_message: "Ready".to_string(),
             copied_until: None,
+            clipboard: None,
             screenshot,
         }
+    }
+
+    fn ensure_clipboard(&mut self) -> Option<&mut arboard::Clipboard> {
+        if self.clipboard.is_none() {
+            self.clipboard = arboard::Clipboard::new().ok();
+        }
+        self.clipboard.as_mut()
     }
 
     fn recompute_if_needed(&mut self) {
@@ -227,15 +237,11 @@ impl Base64App {
         let ConversionResult::Text(text) = &self.result else {
             return;
         };
+        let text = text.clone();
 
-        let mut copied = false;
-        if let Ok(mut clipboard) = arboard::Clipboard::new() {
-            if clipboard.set_text(text.clone()).is_ok() {
-                copied = true;
-            }
-        }
-        if !copied {
-            ctx.copy_text(text.clone());
+        ctx.copy_text(text.clone());
+        if let Some(clipboard) = self.ensure_clipboard() {
+            let _ = clipboard.set_text(text);
         }
 
         self.copied_until = Some(Instant::now() + Duration::from_secs(2));
@@ -243,14 +249,22 @@ impl Base64App {
     }
 
     fn paste_input(&mut self) {
-        match arboard::Clipboard::new().and_then(|mut cb| cb.get_text()) {
-            Ok(text) => {
+        let pasted = self
+            .ensure_clipboard()
+            .and_then(|cb| cb.get_text().ok())
+            .or_else(|| {
+                self.clipboard = arboard::Clipboard::new().ok();
+                self.clipboard.as_mut().and_then(|cb| cb.get_text().ok())
+            });
+
+        match pasted {
+            Some(text) => {
                 self.attached_file = None;
                 self.input_text = text;
                 self.dirty = true;
                 self.status_message = "Pasted from clipboard".to_string();
             }
-            Err(_) => {
+            None => {
                 self.status_message = "Clipboard does not contain plain text".to_string();
             }
         }
@@ -290,7 +304,7 @@ impl Base64App {
                     ui.vertical(|ui| {
                         ui.spacing_mut().item_spacing.y = 1.0;
                         ui.label(
-                            RichText::new("Base64 Studio")
+                            RichText::new("Devtools")
                                 .size(18.0)
                                 .strong()
                                 .color(p.text_primary),
@@ -899,7 +913,7 @@ fn draw_brand_badge(ui: &mut egui::Ui, p: &Palette) {
     painter.text(
         rect.center(),
         Align2::CENTER_CENTER,
-        "64",
+        "DT",
         FontId::monospace(15.5),
         p.on_accent,
     );
@@ -1005,7 +1019,9 @@ fn main() -> eframe::Result {
     let is_screenshot = screenshot.is_active();
 
     let mut viewport = egui::ViewportBuilder::default()
-        .with_title("Base64 Studio")
+        .with_app_id("devtools")
+        .with_title("Devtools")
+        .with_icon(std::sync::Arc::new(icon::build_app_icon()))
         .with_inner_size([960.0, 620.0])
         .with_min_inner_size([640.0, 440.0]);
 
@@ -1037,8 +1053,19 @@ fn main() -> eframe::Result {
     };
 
     eframe::run_native(
-        "Base64 Studio",
+        "Devtools",
         native_options,
         Box::new(move |_cc| Ok(Box::new(Base64App::new(screenshot)))),
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn sample_plain_matches_sample_base64() {
+        let encoded = convert_text(SAMPLE_PLAIN_TEXT, Mode::Encode, CodecOptions::default());
+        assert_eq!(encoded, ConversionResult::Text(SAMPLE_BASE64_TEXT.to_string()));
+    }
 }

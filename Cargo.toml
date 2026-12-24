@@ -1,7 +1,12 @@
 [package]
-name = "base64-studio"
+name = "devtools"
 version = "0.1.0"
 edition = "2021"
+description = "Simple offline Base64 encoder and decoder desktop app"
+authors = ["bimaaria"]
+license = "MIT"
+repository = "https://github.com/bimaaria/devtools"
+readme = "README.md"
 
 [dependencies]
 eframe = "0.31"
@@ -12,3 +17,18 @@ rfd = "0.15"
 
 [target.'cfg(target_os = "macos")'.dependencies]
 winit = "0.30"
+
+[package.metadata.deb]
+maintainer = "bimaaria"
+section = "utils"
+priority = "optional"
+depends = "$auto, libgl1 | libegl1, libxkbcommon0"
+recommends = "xdg-desktop-portal"
+extended-description = """\
+Devtools is a lightweight, offline desktop application for encoding and \
+decoding Base64 text and files locally."""
+assets = [
+    ["target/release/devtools", "usr/bin/", "755"],
+    ["packaging/linux/devtools.desktop", "usr/share/applications/", "644"],
+    ["packaging/linux/devtools.svg", "usr/share/icons/hicolor/scalable/apps/", "644"],
+]

@@ -1,4 +1,4 @@
-# Base64 Studio (devtools)
+# Devtools
 
 A simple, fast, offline desktop app for encoding and decoding Base64 locally on your computer.
 
@@ -11,8 +11,56 @@ A simple, fast, offline desktop app for encoding and decoding Base64 locally on 
 - Open or drag-and-drop local files to encode, and save decoded text or binary files
 - Light and Dark mode
 
-## Build & Run
+## Install on Ubuntu / Debian
+
+Download the `.deb` package from [GitHub Releases](https://github.com/bimaaria/devtools/releases) and install it:
 
 ```bash
-cargo run
+sudo apt install ./devtools_0.1.0-1_amd64.deb
+```
+
+Launch **Devtools** from your application menu or run `devtools` in a terminal.
+
+To uninstall:
+
+```bash
+sudo apt remove devtools
+```
+
+## Install on Other Linux Distros
+
+Download and extract `devtools-linux-x86_64.tar.gz` from [GitHub Releases](https://github.com/bimaaria/devtools/releases), then run:
+
+```bash
+./install.sh
+```
+
+Use `sudo ./install.sh --system` to install for all users under `/usr/local`. To uninstall, run `./uninstall.sh` (or `sudo ./uninstall.sh --system`).
+
+## Install on Windows
+
+Download `devtools-windows-x86_64.exe` from [GitHub Releases](https://github.com/bimaaria/devtools/releases) and run it directly — no installer required.
+
+## Build from Source
+
+### Ubuntu / Debian dependencies
+
+```bash
+sudo apt update
+sudo apt install -y build-essential pkg-config \
+  libxkbcommon-dev libgl1-mesa-dev libwayland-dev \
+  libxcb-render0-dev libxcb-shape0-dev libxcb-xfixes0-dev
+```
+
+### Build & Run
+
+```bash
+cargo run --release
+```
+
+To install natively from source on Linux:
+
+```bash
+cargo build --release
+./packaging/linux/install.sh
 ```
